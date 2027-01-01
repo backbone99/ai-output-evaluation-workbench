@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Output Evaluation Workbench</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>AI Output Evaluation Workbench</h1>
+      <p class="subtitle">Rubric scoring, pairwise comparison, and inter-rater agreement for AI model outputs.</p>
+    </div>
+    <div class="topbar-actions">
+      <label for="evaluator-name">Evaluator name</label>
+      <input id="evaluator-name" type="text" placeholder="e.g. rater-1" autocomplete="off">
+      <button id="load-sample" type="button" class="button secondary">Load sample data</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <main class="layout">
+    <aside class="panel sidebar">
+      <h2>Projects</h2>
+      <ul id="project-list" class="project-list"></ul>
+      <form id="project-form" class="stack">
+        <h3>New project</h3>
+        <label>
+          Name
+          <input name="name" type="text" required maxlength="200" placeholder="e.g. Indonesian QA outputs">
+        </label>
+        <label>
+          Description
+          <textarea name="description" rows="3" placeholder="What is being evaluated, and why?"></textarea>
+        </label>
+        <button type="submit" class="button primary">Create project</button>
+        <p class="hint">New projects start with four rubric criteria: Accuracy, Relevance, Fluency, Safety.</p>
+      </form>
+    </aside>
+
+    <section class="content">
+      <div id="empty-state" class="panel">
+        <h2>Getting started</h2>
+        <p>Create a project on the left, or load the bundled sample dataset
+           (Indonesian and English examples) to explore scoring, statistics,
+           and export right away.</p>
+      </div>
+
+      <div id="project-view" hidden>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="project-title"></h2>
+              <p id="project-description" class="muted"></p>
+            </div>
+            <div class="actions">
+              <a id="export-csv" class="button secondary" href="#">Export CSV</a>
+              <a id="export-json" class="button secondary" href="#">Export JSON</a>
+              <button id="delete-project" type="button" class="button danger">Delete project</button>
+            </div>
+          </div>
+          <div id="progress" class="progress-wrap"></div>
+        </div>
+
+        <nav class="tabs" aria-label="Project sections">
+          <button type="button" class="tab active" data-tab="evaluate">Evaluate</button>
+          <button type="button" class="tab" data-tab="items">Items</button>
+          <button type="button" class="tab" data-tab="criteria">Rubric</button>
+          <button type="button" class="tab" data-tab="import">Import</button>
+          <button type="button" class="tab" data-tab="stats">Statistics</button>
+        </nav>
+
+        <section id="tab-evaluate" class="panel tab-panel">
+          <div class="panel-header">
+            <h3>Evaluate items</h3>
+            <label class="inline">
+              <input id="only-unevaluated" type="checkbox">
+              Only unevaluated
+            </label>
+          </div>
+          <div id="evaluate-list"></div>
+        </section>
+
+        <section id="tab-items" class="panel tab-panel" hidden>
+          <h3>Add an item</h3>
+          <form id="item-form" class="stack">
+            <label>Prompt <textarea name="prompt" rows="3" required></textarea></label>
+            <label>Output A <textarea name="output_a" rows="4" required></textarea></label>
+            <label>Output B (optional, for pairwise comparison) <textarea name="output_b" rows="4"></textarea></label>
+            <div class="row">
+              <label>Source / model <input name="source" type="text" placeholder="optional"></label>
+              <label>External ID <input name="external_id" type="text" placeholder="optional"></label>
+            </div>
+            <button type="submit" class="button primary">Add item</button>
+          </form>
+          <h3>Items in this project</h3>
+          <div id="item-list"></div>
+        </section>
+
+        <section id="tab-criteria" class="panel tab-panel" hidden>
+          <h3>Rubric criteria (scored 1–5)</h3>
+          <div id="criteria-list"></div>
+          <form id="criterion-form" class="stack">
+            <h4>Add criterion</h4>
+            <label>Name <input name="name" type="text" required maxlength="200"></label>
+            <label>Description <input name="description" type="text" placeholder="What should the rater check?"></label>
+            <button type="submit" class="button primary">Add criterion</button>
+          </form>
+        </section>
+
+        <section id="tab-import" class="panel tab-panel" hidden>
+          <h3>Bulk import items</h3>
+          <p class="muted">
+            Paste JSON (a list of objects) or CSV with a header row.
+            Required fields: <code>prompt</code> and <code>output_a</code>.
+            Optional: <code>output_b</code>, <code>source</code>, <code>external_id</code>.
+            Invalid rows are reported and skipped; valid rows are imported.
+          </p>
+          <form id="import-form" class="stack">
+            <label>
+              Format
+              <select name="format">
+                <option value="json">JSON</option>
+                <option value="csv">CSV</option>
+              </select>
+            </label>
+            <label>
+              Content
+              <textarea name="content" rows="12" spellcheck="false"
+                placeholder='[{"prompt": "...", "output_a": "...", "output_b": "..."}]'></textarea>
+            </label>
+            <button type="submit" class="button primary">Import</button>
+          </form>
+          <div id="import-result"></div>
+        </section>
+
+        <section id="tab-stats" class="panel tab-panel" hidden>
+          <div class="panel-header">
+            <h3>Statistics</h3>
+            <button id="refresh-stats" type="button" class="button secondary">Refresh</button>
+          </div>
+          <div id="stats-view"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Open-source evaluation tooling. Data stays in your local SQLite database.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
