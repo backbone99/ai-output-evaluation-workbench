@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local database and exports
+*.db
+*.db-shm
+*.db-wal
+workbench.db
+exports/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
