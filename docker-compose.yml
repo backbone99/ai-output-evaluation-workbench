@@ -1,0 +1,17 @@
+services:
+  workbench:
+    build: .
+    image: ai-output-evaluation-workbench
+    container_name: ai-output-evaluation-workbench
+    ports:
+      - "8000:8000"
+    environment:
+      WORKBENCH_HOST: "0.0.0.0"
+      WORKBENCH_PORT: "8000"
+      WORKBENCH_DB: "/data/workbench.db"
+    volumes:
+      - workbench-data:/data
+    restart: unless-stopped
+
+volumes:
+  workbench-data:
